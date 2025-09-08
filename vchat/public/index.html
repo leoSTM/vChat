@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VChat - Character Chat Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>VChat Character Platform</h1>
+            <p>与您喜爱的角色进行对话</p>
+            <nav class="main-nav">
+                <a href="/" class="nav-link active">聊天</a>
+                <a href="/characters" class="nav-link">角色管理</a>
+            </nav>
+        </header>
+        
+        <div class="chat-container">
+            <div class="sidebar">
+                <div class="character-selector">
+                    <label for="character-select">选择角色:</label>
+                    <select id="character-select">
+                        <option value="loading">Loading...</option>
+                    </select>
+                </div>
+                
+                <div class="conversation-controls">
+                    <button id="new-conversation-btn" class="secondary-btn">新建对话</button>
+                    <input type="text" id="conversation-title-input" placeholder="对话标题" style="display: none;">
+                    <button id="save-conversation-title-btn" class="secondary-btn" style="display: none;">保存</button>
+                </div>
+                
+                <div class="conversations-list" id="conversations-list">
+                    <h3>历史对话</h3>
+                    <!-- Conversations will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="main-chat-area">
+                <div class="character-info">
+                    <div class="character-avatar">
+                        <div class="avatar-placeholder" id="avatar-placeholder">柯</div>
+                    </div>
+                    <div class="character-details">
+                        <h2 id="character-name">工藤新一 / 江户川柯南</h2>
+                        <p id="character-description">平成年代的福尔摩斯</p>
+                    </div>
+                    <div class="controls">
+                        <div class="provider-selector">
+                            <label for="provider-select">AI Provider:</label>
+                            <select id="provider-select">
+                                <option value="loading">Loading...</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-history" id="chatHistory">
+                    <!-- Messages will be displayed here -->
+                </div>
+                
+                <div class="input-area">
+                    <textarea id="messageInput" placeholder="输入您的消息...&#10;按 Enter 发送，按 Shift+Enter 换行"></textarea>
+                    <button id="sendButton">发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

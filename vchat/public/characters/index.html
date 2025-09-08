@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VChat - 角色管理</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/characters/style.css">
+    <link rel="stylesheet" href="/characters/form.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>VChat 角色管理</h1>
+            <p>创建和管理您的AI角色</p>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">聊天</a>
+                <a href="/characters" class="nav-link active">角色管理</a>
+            </nav>
+        </header>
+        
+        <div class="management-container">
+            <div class="character-list-section">
+                <div class="section-header">
+                    <h2>现有角色</h2>
+                    <button id="create-character-btn" class="primary-btn">创建新角色</button>
+                </div>
+                <div class="character-list" id="character-list">
+                    <!-- Character cards will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Character Creation Form -->
+    <div class="modal" id="character-modal">
+        <div class="modal-content form-container">
+            <div class="form-header">
+                <h2>创建新角色</h2>
+                <span class="close">&times;</span>
+            </div>
+            
+            <!-- Progress Indicator -->
+            <div class="progress-indicator">
+                <div class="progress-step active" data-step="1">1</div>
+                <div class="progress-step" data-step="2">2</div>
+                <div class="progress-step" data-step="3">3</div>
+                <div class="progress-step" data-step="4">4</div>
+                <div class="progress-step" data-step="5">5</div>
+            </div>
+            
+            <!-- Tab Navigation -->
+            <div class="form-tabs">
+                <div class="form-tab active" data-tab="basic">基本信息</div>
+                <div class="form-tab" data-tab="extensions">扩展设置</div>
+                <div class="form-tab" data-tab="examples">示例对话</div>
+                <div class="form-tab" data-tab="book-settings">知识库设置</div>
+                <div class="form-tab" data-tab="book-entries">知识库条目</div>
+            </div>
+            
+            <form id="character-form">
+                <!-- Basic Information Tab -->
+                <div class="form-tab-content active" id="tab-basic">
+                    <div class="form-section">
+                        <h3>基本角色信息</h3>
+                        <div class="form-group">
+                            <label for="character-name-input">角色名称 *</label>
+                            <input type="text" id="character-name-input" required placeholder="请输入角色名称">
+                        </div>
+                        <!-- AI Generate Button -->
+                        <div class="form-group">
+                            <button type="button" id="ai-generate-btn" class="secondary-btn">✨ AI 自动生成角色信息（实验功能）</button>
+                            <div id="ai-generating" style="display: none;">🤖 AI 正在生成角色信息，请稍候...</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="character-description-input">角色描述 *</label>
+                            <textarea id="character-description-input" required placeholder="描述这个角色的背景、外貌和基本特征"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="character-personality">角色性格 (用逗号分隔) *</label>
+                            <input type="text" id="character-personality" required placeholder="例如：友好, 幽默, 聪明">
+                        </div>
+                        <div class="form-group">
+                            <label for="character-scenario">场景描述 *</label>
+                            <textarea id="character-scenario" required placeholder="描述角色通常出现的场景和环境"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="character-first-message">初始消息 *</label>
+                            <textarea id="character-first-message" required placeholder="角色第一次与用户对话时说的话"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="character-creator">创建者</label>
+                            <input type="text" id="character-creator" value="AI生成" placeholder="角色的创建者">
+                        </div>
+                        <div class="form-group">
+                            <label for="character-tags">标签 (用逗号分隔)</label>
+                            <input type="text" id="character-tags" placeholder="例如：AI, 原创, 幽默">
+                        </div>
+                        <div class="form-group">
+                            <label for="character-version">角色版本</label>
+                            <input type="text" id="character-version" value="1.0" placeholder="角色版本号">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Extensions Tab -->
+                <div class="form-tab-content" id="tab-extensions">
+                    <div class="form-section">
+                        <h3>扩展设置</h3>
+                        <div class="form-group">
+                            <label for="character-talkativeness">健谈程度 (0-1)</label>
+                            <input type="number" id="character-talkativeness" min="0" max="1" step="0.1" value="0.7" placeholder="0.0-1.0">
+                        </div>
+                        <div class="form-group">
+                            <label for="character-system-prompt">系统提示</label>
+                            <textarea id="character-system-prompt" placeholder="给AI的系统级提示信息"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="character-post-history-instructions">历史后指令</label>
+                            <textarea id="character-post-history-instructions" placeholder="对话历史之后的附加指令"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="character-creator-notes">创建者备注</label>
+                            <textarea id="character-creator-notes" placeholder="创建者对角色的额外说明"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Examples Tab -->
+                <div class="form-tab-content" id="tab-examples">
+                    <div class="form-section">
+                        <h3>示例对话</h3>
+                        <div class="form-group">
+                            <label for="character-mes-example">示例对话</label>
+                            <textarea id="character-mes-example" placeholder="输入示例对话，格式：&lt;START&gt;&#10;user: 用户消息&#10;char: 角色回复&#10;&#10;多个示例用 &lt;START&gt; 分隔"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="character-alternate-greetings">备用问候语 (每行一个)</label>
+                            <textarea id="character-alternate-greetings" placeholder="备用问候语1&#10;备用问候语2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Book Settings Tab -->
+                <div class="form-tab-content" id="tab-book-settings">
+                    <div class="form-section">
+                        <h3>角色知识库设置</h3>
+                        <div class="form-group">
+                            <label for="character-book-name">知识库名称</label>
+                            <input type="text" id="character-book-name" placeholder="角色知识库的名称">
+                        </div>
+                        <div class="form-group">
+                            <label for="character-book-description">知识库描述</label>
+                            <textarea id="character-book-description" placeholder="描述这个知识库的作用和内容"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="character-book-scan-depth">扫描深度</label>
+                            <input type="number" id="character-book-scan-depth" min="1" max="10" value="4" placeholder="1-10">
+                        </div>
+                        <div class="form-group">
+                            <label for="character-book-token-budget">Token预算</label>
+                            <input type="number" id="character-book-token-budget" min="100" max="2000" value="500" placeholder="100-2000">
+                        </div>
+                        <div class="form-group">
+                            <label for="character-book-recursive">递归扫描</label>
+                            <input type="checkbox" id="character-book-recursive">
+                            <label for="character-book-recursive" style="display: inline; margin-left: 8px;">启用递归扫描</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Book Entries Tab -->
+                <div class="form-tab-content" id="tab-book-entries">
+                    <div class="form-section">
+                        <h3>角色知识库条目</h3>
+                        <div class="entry-list" id="entry-list">
+                            <!-- Entries will be displayed here -->
+                        </div>
+                        <button type="button" id="add-entry-btn" class="primary-btn">➕ 添加新条目</button>
+                    </div>
+                </div>
+                
+                <!-- Navigation Buttons -->
+                <div class="form-navigation">
+                    <button type="button" class="nav-btn prev-btn" id="prev-btn" style="display: none;">⬅ 上一步</button>
+                    <button type="button" class="nav-btn next-btn" id="next-btn">下一步 ➡</button>
+                    <button type="submit" class="nav-btn submit-btn" id="submit-btn" style="display: none;">✅ 创建角色</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Entry Form Modal -->
+    <div class="modal entry-modal" id="entry-modal">
+        <div class="entry-modal-content">
+            <span class="close entry-close">&times;</span>
+            <h2 id="entry-modal-title">添加知识库条目</h2>
+            <form id="entry-form">
+                <input type="hidden" id="entry-index">
+                <div class="entry-form-section">
+                    <div class="form-group">
+                        <label for="entry-key">主要关键词 (用逗号分隔) *</label>
+                        <input type="text" id="entry-key" placeholder="关键词1,关键词2" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="entry-keysecondary">次要关键词 (用逗号分隔)</label>
+                        <input type="text" id="entry-keysecondary" placeholder="关键词3,关键词4">
+                    </div>
+                    <div class="form-group">
+                        <label for="entry-comment">条目描述 *</label>
+                        <input type="text" id="entry-comment" placeholder="这个条目的作用" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="entry-content">内容 *</label>
+                        <textarea id="entry-content" placeholder="关于这个主题的详细信息" required></textarea>
+                    </div>
+                </div>
+                
+                <div class="entry-form-section">
+                    <h3>高级设置</h3>
+                    <div class="form-group">
+                        <label for="entry-uid">UID</label>
+                        <input type="number" id="entry-uid" value="1" placeholder="条目唯一标识">
+                    </div>
+                    <div class="form-group">
+                        <label for="entry-order">顺序</label>
+                        <input type="number" id="entry-order" value="100" placeholder="条目优先级">
+                    </div>
+                    <div class="form-group">
+                        <label for="entry-probability">概率 (0-100)</label>
+                        <input type="number" id="entry-probability" min="0" max="100" value="100" placeholder="0-100">
+                    </div>
+                    <div class="form-group">
+                        <label for="entry-constant">常量</label>
+                        <input type="checkbox" id="entry-constant">
+                        <label for="entry-constant" style="display: inline; margin-left: 8px;">启用常量模式</label>
+                    </div>
+                    <div class="form-group">
+                        <label for="entry-selective">选择性</label>
+                        <input type="checkbox" id="entry-selective" checked>
+                        <label for="entry-selective" style="display: inline; margin-left: 8px;">启用选择性匹配</label>
+                    </div>
+                    <div class="form-group">
+                        <label for="entry-match-character-description">匹配角色描述</label>
+                        <input type="checkbox" id="entry-match-character-description" checked>
+                        <label for="entry-match-character-description" style="display: inline; margin-left: 8px;">匹配角色描述</label>
+                    </div>
+                    <div class="form-group">
+                        <label for="entry-match-character-personality">匹配角色性格</label>
+                        <input type="checkbox" id="entry-match-character-personality">
+                        <label for="entry-match-character-personality" style="display: inline; margin-left: 8px;">匹配角色性格</label>
+                    </div>
+                    <div class="form-group">
+                        <label for="entry-match-scenario">匹配场景</label>
+                        <input type="checkbox" id="entry-match-scenario" checked>
+                        <label for="entry-match-scenario" style="display: inline; margin-left: 8px;">匹配场景</label>
+                    </div>
+                    <div class="form-group">
+                        <label for="entry-match-creator-notes">匹配创建者备注</label>
+                        <input type="checkbox" id="entry-match-creator-notes">
+                        <label for="entry-match-creator-notes" style="display: inline; margin-left: 8px;">匹配创建者备注</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <button type="button" id="save-entry-btn" class="primary-btn">💾 保存条目</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/characters/script.js"></script>
+</body>
+</html>
